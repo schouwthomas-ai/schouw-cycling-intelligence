@@ -148,3 +148,32 @@ test("FIT status remains planned until import capability is available", () => {
     lastImportAt: null
   });
 });
+
+const { parseFit } = require("../src/intelligence/fit_import");
+
+function makeFitRecordFixture() {
+  const data = Uint8Array.from([
+    0x40, 0, 0, 20, 0, 2, 3, 1, 2, 4, 1, 2,
+    0, 142, 91
+  ]);
+  const bytes = new Uint8Array(12 + data.length);
+  bytes[0] = 12; bytes[1] = 0x10;
+  new DataView(bytes.buffer).setUint32(4, data.length, true);
+  bytes.set([46, 70, 73, 84], 8);
+  bytes.set(data, 12);
+  return bytes;
+}
+
+test("FIT parser reads heart rate and cadence record samples", () => {
+  const result = parseFit(makeFitRecordFixture());
+  assert.equal(result.format, "FIT");
+  assert.equal(result.recordCount, 1);
+  assert.equal(result.averageHeartRate, 142);
+  assert.equal(result.maxHeartRate, 142);
+  assert.equal(result.averageCadence, 91);
+  assert.equal(result.dataQuality, "record_samples");
+});
+
+test("FIT parser rejects files without a valid FIT header", () => {
+  assert.throws(() => parseFit(new Uint8Array(20)), /valid FIT header/);
+});

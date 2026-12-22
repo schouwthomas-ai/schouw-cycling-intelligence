@@ -5,7 +5,8 @@ Personal cycling intelligence for Garmin Edge 1050 and Fenix 8.
 ## Current milestone
 
 - **SCI Core 0.1.0:** heart-rate analysis, cadence analysis, experimental Effort Index, pacing guard, and ride analysis entry point.
-- **SCI Dashboard 0.2:** browser-based interactive prototype for manually entering ride metrics and viewing the analysis.
+- **SCI Dashboard 0.3:** cycling analysis plus an adaptive triathlon weekly check-in for readiness, fatigue, sleep, and swim/bike/run/strength session counts.
+- **SCI Adaptive Coach 0.1:** transparent experimental rules engine that recommends recovery, holding load, or cautious progression.
 - **Automated checks:** Node.js test suite and GitHub Actions workflow.
 
 ## Dashboard
@@ -19,6 +20,12 @@ Requires Node.js 18 or later:
 ```bash
 npm test
 ```
+
+## Triathlon Assistant
+
+The first adaptive coaching prototype is a transparent rules engine. It uses manually entered readiness, fatigue, sleep quality, pain flag, and last week's session counts. It does not yet import Garmin data or use a remote AI model.
+
+The coaching output is experimental decision support, not a medical assessment or a replacement for a qualified coach. It deliberately avoids increasing all disciplines at once and prioritizes recovery when the check-in indicates low readiness, high fatigue, poor sleep, or reported pain.
 
 ## Important metric note
 

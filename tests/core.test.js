@@ -101,3 +101,50 @@ test("adaptive coach rejects invalid check-in values", () => {
     lastWeek: { swim: 2, bike: 1, run: 2, strength: 1 }
   }), /readiness/);
 });
+
+
+const { buildDataStatus, sourceStatus, fitImportStatus } = require("../src/intelligence/data_status");
+
+test("data status clearly reports manual prototype mode when no sources have synced", () => {
+  const result = buildDataStatus({ now: Date.parse("2026-12-22T12:00:00Z") });
+  assert.equal(result.connectionMode, "manual_prototype");
+  assert.equal(result.sources.wellness.status, "not_connected");
+  assert.equal(result.sources.activities.status, "not_connected");
+  assert.equal(result.sources.fit.status, "planned");
+  assert.equal(result.sources.manual.status, "active");
+  assert.equal(result.lastSuccessfulSync, null);
+  assert.equal(result.coverage, null);
+});
+
+test("data status marks a recent authorized sync as connected and preserves coverage", () => {
+  const result = sourceStatus({
+    lastSuccessfulSync: "2026-12-22T10:00:00Z",
+    coverageStart: "2026-12-15",
+    coverageEnd: "2026-12-22",
+    now: Date.parse("2026-12-22T12:00:00Z")
+  });
+  assert.equal(result.status, "connected");
+  assert.deepEqual(result.coverage, { start: "2026-12-15", end: "2026-12-22" });
+});
+
+test("data status marks sync older than 72 hours as stale", () => {
+  const result = sourceStatus({
+    lastSuccessfulSync: "2026-12-18T10:00:00Z",
+    now: Date.parse("2026-12-22T12:00:00Z")
+  });
+  assert.equal(result.status, "stale");
+});
+
+test("data status rejects invalid sync timestamps", () => {
+  assert.throws(() => sourceStatus({ lastSuccessfulSync: "not-a-date" }), /valid ISO date/);
+});
+
+test("FIT status remains planned until import capability is available", () => {
+  assert.equal(fitImportStatus().status, "planned");
+  assert.deepEqual(fitImportStatus({ available: true, importedActivities: 3 }), {
+    status: "import_only",
+    label: "FIT import available",
+    importedActivities: 3,
+    lastImportAt: null
+  });
+});

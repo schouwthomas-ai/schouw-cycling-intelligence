@@ -58,6 +58,15 @@
     .status.bad { border-color:#9a4c4c; }
     .note { margin:16px 2px 0; color:var(--muted); font-size:.78rem; }
     .error { color:var(--bad); min-height:1.3em; margin:10px 0 0; font-size:.85rem; }
+    .data-section { margin:18px 0; }
+    .data-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .data-card { background:#0b141e99; border:1px solid var(--line); border-radius:13px; padding:14px; min-width:0; }
+    .data-card span { display:block; color:var(--muted); font-size:.72rem; font-weight:700; letter-spacing:.07em; }
+    .data-card strong { display:block; margin:7px 0 3px; font-size:1rem; }
+    .data-card small { color:var(--muted); }
+    .data-pill { display:inline-block; border:1px solid #9b7131; color:var(--warn); border-radius:999px; padding:3px 8px; font-size:.72rem; margin-top:8px; }
+    .data-detail { color:var(--muted); font-size:.82rem; margin:12px 0 0; }
+    .data-foot { border-top:1px solid var(--line); margin-top:14px; padding-top:12px; color:var(--muted); font-size:.78rem; }
     .tri-section { margin-top:18px; }
     .tri-intro { color:var(--muted); margin:-6px 0 16px; font-size:.9rem; }
     select { width:100%; margin-top:6px; border:1px solid var(--line); border-radius:10px; padding:12px; background:#0b141e; color:var(--text); font:inherit; }
@@ -73,7 +82,7 @@
     .coach-result li { margin:6px 0; }
     .disclaimer { color:var(--muted); font-size:.76rem; margin:12px 0 0; }
     footer { margin-top:20px; color:var(--muted); font-size:.78rem; text-align:center; }
-    @media (max-width:680px) { .layout { grid-template-columns:1fr; } header { align-items:flex-start; } .version { margin-top:8px; } }
+    @media (max-width:680px) { .layout { grid-template-columns:1fr; } .data-grid { grid-template-columns:1fr; } header { align-items:flex-start; } .version { margin-top:8px; } }
   </style>
 </head>
 <body>
@@ -86,6 +95,19 @@
       <div class="version">SCI 0.3 · Experimental</div>
     </header>
     <p class="intro">Your adaptive training companion for the Quarter Triathlon. Review ride metrics and get a cautious weekly training recommendation.</p>
+
+    <section class="panel data-section" aria-labelledby="data-title">
+      <div class="eyebrow">SCI DATA ENGINE · 0.4</div>
+      <h2 id="data-title" style="margin-top:5px">Training data status</h2>
+      <p class="tri-intro">A transparent view of what SCI has actually received. A Garmin account connection elsewhere does not mean data has synced into this app.</p>
+      <div class="data-grid">
+        <div class="data-card"><span>GARMIN WELLNESS</span><strong>Not synced</strong><small>Sleep, HRV, resting HR</small><div class="data-pill">Awaiting integration</div></div>
+        <div class="data-card"><span>GARMIN ACTIVITIES</span><strong>Not synced</strong><small>Swim, bike, run sessions</small><div class="data-pill">Awaiting integration</div></div>
+        <div class="data-card"><span>FIT FILE IMPORT</span><strong>Not available yet</strong><small>Manual activity import</small><div class="data-pill">Planned · 0.4.2</div></div>
+      </div>
+      <p class="data-detail">Last successful sync: <strong>Never</strong> · Data coverage: <strong>None received by SCI</strong></p>
+      <div class="data-foot">Connection state: Manual prototype mode. No Garmin credentials or activity data are being read by this page. This status will change only after a real authorized sync or successful FIT import.</div>
+    </section>
 
     <div class="layout">
       <section class="panel" aria-labelledby="inputs-title">

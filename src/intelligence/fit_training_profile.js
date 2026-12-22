@@ -14,7 +14,9 @@ function summarizeFitTrainingProfile(history, now = Date.now()) {
   const windows = {
     recent7: { from: now - 7 * DAY_MS, to: now },
     previous7: { from: now - 14 * DAY_MS, to: now - 7 * DAY_MS },
-    recent28: { from: now - 28 * DAY_MS, to: now }
+    recent28: { from: now - 28 * DAY_MS, to: now },
+    recent90: { from: now - 90 * DAY_MS, to: now },
+    allTime: { from: -Infinity, to: now }
   };
   const makeTotals = () => ({
     swim: { sessions: 0, minutes: 0, kilometers: 0, durationActivities: 0, distanceActivities: 0 },
@@ -25,7 +27,9 @@ function summarizeFitTrainingProfile(history, now = Date.now()) {
   const totals = {
     recent7: makeTotals(),
     previous7: makeTotals(),
-    recent28: makeTotals()
+    recent28: makeTotals(),
+    recent90: makeTotals(),
+    allTime: makeTotals()
   };
 
   for (const activity of history) {

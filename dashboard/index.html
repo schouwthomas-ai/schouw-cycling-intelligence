@@ -4,7 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101820">
-  <title>SCI · Cycling Intelligence</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SCI Coach">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <title>SCI · Triathlon Assistant</title>
   <style>
     :root {
       color-scheme: dark;
@@ -75,11 +81,11 @@
     <header>
       <div>
         <div class="eyebrow">SCHOUW CYCLING INTELLIGENCE</div>
-        <h1>Ride dashboard</h1>
+        <h1>Training hub</h1>
       </div>
-      <div class="version">Prototype 0.2</div>
+      <div class="version">SCI 0.3 · Experimental</div>
     </header>
-    <p class="intro">A first interactive view of SCI Core. Enter ride metrics to explore heart-rate intensity, cadence, experimental effort and pacing feedback.</p>
+    <p class="intro">Your adaptive training companion for the Quarter Triathlon. Review ride metrics and get a cautious weekly training recommendation.</p>
 
     <div class="layout">
       <section class="panel" aria-labelledby="inputs-title">
@@ -167,7 +173,7 @@
       </div>
       <p class="disclaimer">Experimental decision support only. This prototype does not read Garmin data, diagnose injuries, or replace a qualified coach or healthcare professional. All inputs stay in this browser session.</p>
     </section>
-\n    <footer>SCI · Experimental build · No data is uploaded or stored by this page.</footer>
+\n    <footer>SCI · Experimental build · Manual inputs stay in this browser. Garmin sync is not connected yet.</footer>
   </main>
 
   <script>
@@ -218,6 +224,84 @@
       catch (error) { document.getElementById("error").textContent = error.message; }
     });
     analyze();
+
+    const triForm = document.getElementById("tri-form");
+    triForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const readiness = number("readiness");
+      const fatigue = number("fatigue");
+      const sleep = number("sleep");
+      const swim = number("swim-sessions");
+      const bike = number("bike-sessions");
+      const run = number("run-sessions");
+      const strength = number("strength-sessions");
+      const pain = document.getElementById("pain-flag").checked;
+      const counts = [swim, bike, run, strength];
+      const error = document.getElementById("tri-error");
+      const result = document.getElementById("coach-result");
+      const reasons = document.getElementById("coach-reasons");
+      const steps = document.getElementById("coach-steps");
+      error.textContent = "";
+      reasons.replaceChildren();
+      steps.replaceChildren();
+
+      if (![readiness, fatigue, sleep, ...counts].every(Number.isFinite) ||
+          readiness < 1 || readiness > 5 || fatigue < 1 || fatigue > 5 ||
+          sleep < 1 || sleep > 5 || counts.some(v => v < 0 || v > 21)) {
+        error.textContent = "Please check the scores and session counts.";
+        return;
+      }
+
+      let title, adjustment, priority, tone, why, plan;
+      if (pain) {
+        title = "Recovery first";
+        adjustment = "Do not progress training while a pain symptom needs attention. Avoid sessions that reproduce or worsen the symptom.";
+        priority = "Priority: symptom assessment and pain-free movement.";
+        tone = "bad";
+        why = ["A pain flag was selected, so the coach has paused progression.", "A weekly check-in cannot determine the cause or seriousness of pain."];
+        plan = ["Skip hard or painful training and choose rest or comfortable easy movement only if it does not aggravate symptoms.", "Seek appropriate clinical advice for persistent, worsening, severe, or function-limiting pain.", "Reassess before returning to normal training."];
+      } else if (readiness <= 2 || fatigue >= 4 || sleep <= 2) {
+        title = "Recovery week";
+        adjustment = "Reduce intensity and avoid adding volume. Keep the routine gentle and let recovery guide the next decision.";
+        priority = "Priority: recover before progressing.";
+        tone = "warn";
+        why = [];
+        if (readiness <= 2) why.push("Readiness is low.");
+        if (fatigue >= 4) why.push("Reported fatigue is high.");
+        if (sleep <= 2) why.push("Sleep quality is below average.");
+        plan = ["Replace intensity with rest or easy technique work.", "Keep any swim, bike, or run short and conversational if you feel well.", "Check readiness, fatigue, and sleep again before the next hard session."];
+      } else if (readiness >= 4 && fatigue <= 2 && sleep >= 3) {
+        title = "Cautious progression";
+        adjustment = "Your check-in supports a small, controlled step forward. Increase only one training variable, not every discipline at once.";
+        priority = "Priority: one small progression, then review.";
+        tone = "good";
+        why = ["Readiness is good and fatigue is low.", "Sleep is not flagged as poor."];
+        plan = ["Keep the coached swim and Reformer Pilates sessions as planned.", "Choose either a small bike or run progression this week, not both.", "Keep the other endurance sessions easy and preserve recovery time."];
+      } else {
+        title = "Hold the current load";
+        adjustment = "Keep the overall training load stable this week. Consistency is more valuable than forcing progression.";
+        priority = "Priority: repeat a manageable week.";
+        tone = "good";
+        why = ["Your check-in is broadly stable, without a clear recovery warning or strong progression signal."];
+        plan = ["Maintain the current weekly rhythm without adding extra intensity.", "Keep easy sessions genuinely easy.", "Review how you feel after the next key session before changing the plan."];
+      }
+
+      const completed = swim + bike + run + strength;
+      document.getElementById("coach-title").textContent = title;
+      document.getElementById("coach-adjustment").textContent = adjustment;
+      document.getElementById("coach-priority").textContent = priority;
+      why.concat(["Last week logged: " + swim + " swim, " + bike + " bike, " + run + " run, and " + strength + " strength sessions (" + completed + " total)."]).forEach(item => {
+        const li = document.createElement("li"); li.textContent = item; reasons.appendChild(li);
+      });
+      plan.forEach(item => {
+        const li = document.createElement("li"); li.textContent = item; steps.appendChild(li);
+      });
+      result.className = "coach-result " + tone;
+    });
+
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
   </script>
 </body>
 </html>

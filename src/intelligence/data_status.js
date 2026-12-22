@@ -77,4 +77,4 @@ function buildDataStatus({ wellness, activities, fit, now = Date.now() } = {}) {
   };
 }
 
-module.exports = { STALE_AFTER_MS, sourceStatus, fitImportStatus, buildDataStatus };
+const SCIDataStatus = { STALE_AFTER_MS, sourceStatus, fitImportStatus, buildDataStatus };\nif (typeof module !== "undefined" && module.exports) module.exports = SCIDataStatus;\nif (typeof globalThis !== "undefined") globalThis.SCIDataStatus = SCIDataStatus;

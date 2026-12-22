@@ -92,21 +92,22 @@
         <div class="eyebrow">SCHOUW CYCLING INTELLIGENCE</div>
         <h1>Training hub</h1>
       </div>
-      <div class="version">SCI 0.3 · Experimental</div>
+      <div class="version">SCI 0.4.1 · Experimental</div>
     </header>
     <p class="intro">Your adaptive training companion for the Quarter Triathlon. Review ride metrics and get a cautious weekly training recommendation.</p>
 
     <section class="panel data-section" aria-labelledby="data-title">
-      <div class="eyebrow">SCI DATA ENGINE · 0.4</div>
+      <div class="eyebrow">SCI DATA ENGINE · 0.4.1</div>
       <h2 id="data-title" style="margin-top:5px">Training data status</h2>
-      <p class="tri-intro">A transparent view of what SCI has actually received. A Garmin account connection elsewhere does not mean data has synced into this app.</p>
+      <p class="tri-intro">SCI reports only data that has actually arrived in this app. A Garmin connection in another app or service does not count as a sync into SCI.</p>
       <div class="data-grid">
-        <div class="data-card"><span>GARMIN WELLNESS</span><strong>Not synced</strong><small>Sleep, HRV, resting HR</small><div class="data-pill">Awaiting integration</div></div>
-        <div class="data-card"><span>GARMIN ACTIVITIES</span><strong>Not synced</strong><small>Swim, bike, run sessions</small><div class="data-pill">Awaiting integration</div></div>
-        <div class="data-card"><span>FIT FILE IMPORT</span><strong>Not available yet</strong><small>Manual activity import</small><div class="data-pill">Planned · 0.4.2</div></div>
+        <div class="data-card"><span>GARMIN WELLNESS</span><strong id="wellness-status">Not connected</strong><small>Sleep, HRV, resting HR</small><div class="data-pill" id="wellness-detail">Authorization and backend needed</div></div>
+        <div class="data-card"><span>GARMIN ACTIVITIES</span><strong id="activities-status">Not connected</strong><small>Swim, bike, run sessions</small><div class="data-pill" id="activities-detail">Authorization and backend needed</div></div>
+        <div class="data-card"><span>FIT FILE IMPORT</span><strong id="fit-status">Not available yet</strong><small>Manual activity import</small><div class="data-pill" id="fit-detail">Planned · 0.4.2</div></div>
+        <div class="data-card"><span>MANUAL CHECK-IN</span><strong id="manual-status">Available</strong><small>Weekly athlete check-in</small><div class="data-pill">Works in this browser</div></div>
       </div>
-      <p class="data-detail">Last successful sync: <strong>Never</strong> · Data coverage: <strong>None received by SCI</strong></p>
-      <div class="data-foot">Connection state: Manual prototype mode. No Garmin credentials or activity data are being read by this page. This status will change only after a real authorized sync or successful FIT import.</div>
+      <p class="data-detail">Last successful sync: <strong id="last-sync">Never</strong> · Data coverage: <strong id="data-coverage">None received</strong></p>
+      <div class="data-foot" id="data-diagnostic" role="status">Diagnostic: manual prototype mode. Garmin sync is not connected to this page. Missing values are not estimated.</div>
     </section>
 
     <div class="layout">
@@ -195,12 +196,37 @@
       </div>
       <p class="disclaimer">Experimental decision support only. This prototype does not read Garmin data, diagnose injuries, or replace a qualified coach or healthcare professional. All inputs stay in this browser session.</p>
     </section>
-    <footer>SCI · Experimental build · Manual inputs stay in this browser. Garmin sync is not connected yet.</footer>
+    <footer>SCI 0.4.1 · Experimental build · Manual inputs stay in this browser. Garmin sync is not connected yet.</footer>
   </main>
 
   <script>
     "use strict";
-    const form = document.getElementById("ride-form");
+
+    function renderDataStatus() {
+      const status = window.SCIDataStatus.buildDataStatus();
+      document.getElementById("wellness-status").textContent = status.sources.wellness.label;
+      document.getElementById("activities-status").textContent = status.sources.activities.label;
+      document.getElementById("fit-status").textContent = status.sources.fit.label;
+      document.getElementById("manual-status").textContent = status.sources.manual.label;
+      document.getElementById("last-sync").textContent = status.lastSuccessfulSync
+        ? new Date(status.lastSuccessfulSync).toLocaleString()
+        : "Never";
+      document.getElementById("data-coverage").textContent = status.coverage
+        ? status.coverage.map(item => item.start + "–" + item.end).join("; ")
+        : "None received";
+      document.getElementById("wellness-detail").textContent =
+        status.sources.wellness.status === "not_connected" ? "Authorization and backend needed" : "Source status updated";
+      document.getElementById("activities-detail").textContent =
+        status.sources.activities.status === "not_connected" ? "Authorization and backend needed" : "Source status updated";
+      document.getElementById("fit-detail").textContent =
+        status.sources.fit.status === "planned" ? "Planned · 0.4.2" : status.sources.fit.importedActivities + " activities imported";
+      document.getElementById("data-diagnostic").textContent =
+        "Diagnostic: " + status.connectionMode.replace(/_/g, " ") +
+        ". Garmin sync is not connected to this page. Missing values are not estimated.";
+    }
+
+    renderDataStatus();
+\n    const form = document.getElementById("ride-form");
     const number = id => Number(document.getElementById(id).value);
 
     function analyze() {

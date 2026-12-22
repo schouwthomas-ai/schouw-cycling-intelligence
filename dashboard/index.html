@@ -52,6 +52,20 @@
     .status.bad { border-color:#9a4c4c; }
     .note { margin:16px 2px 0; color:var(--muted); font-size:.78rem; }
     .error { color:var(--bad); min-height:1.3em; margin:10px 0 0; font-size:.85rem; }
+    .tri-section { margin-top:18px; }
+    .tri-intro { color:var(--muted); margin:-6px 0 16px; font-size:.9rem; }
+    select { width:100%; margin-top:6px; border:1px solid var(--line); border-radius:10px; padding:12px; background:#0b141e; color:var(--text); font:inherit; }
+    .check-row { display:flex; align-items:center; gap:10px; margin-top:14px; color:var(--text); font-size:.9rem; }
+    .check-row input { width:20px; height:20px; margin:0; accent-color:var(--accent); }
+    .coach-result { margin-top:16px; border:1px solid var(--line); border-radius:14px; padding:16px; background:#0b141e; }
+    .coach-result.good { border-color:#287e61; }
+    .coach-result.warn { border-color:#9b7131; }
+    .coach-result.bad { border-color:#9a4c4c; }
+    .coach-result h3 { margin:0 0 4px; font-size:1.1rem; }
+    .coach-result p { margin:4px 0 10px; color:var(--muted); }
+    .coach-result ul { margin:8px 0 0; padding-left:20px; }
+    .coach-result li { margin:6px 0; }
+    .disclaimer { color:var(--muted); font-size:.76rem; margin:12px 0 0; }
     footer { margin-top:20px; color:var(--muted); font-size:.78rem; text-align:center; }
     @media (max-width:680px) { .layout { grid-template-columns:1fr; } header { align-items:flex-start; } .version { margin-top:8px; } }
   </style>
@@ -111,7 +125,49 @@
         <p class="note">The Effort Index is an experimental SCI metric, not Garmin Training Load, FTP, or a validated physiological measure.</p>
       </section>
     </div>
-    <footer>SCI · Experimental build · No data is uploaded or stored by this page.</footer>
+
+    <section class="panel tri-section" aria-labelledby="tri-title">
+      <div class="eyebrow">ADAPTIVE COACH · QUARTER TRIATHLON</div>
+      <h2 id="tri-title" style="margin-top:5px">Weekly check-in</h2>
+      <p class="tri-intro">Tell SCI how you are doing and what you completed last week. The experimental coaching engine will explain whether to recover, hold, or progress cautiously.</p>
+      <form id="tri-form">
+        <div class="fields">
+          <label>Readiness (1 = low, 5 = high)
+            <select id="readiness"><option value="1">1 · Very low</option><option value="2">2 · Low</option><option value="3" selected>3 · Normal</option><option value="4">4 · Good</option><option value="5">5 · Excellent</option></select>
+          </label>
+          <label>Fatigue (1 = low, 5 = high)
+            <select id="fatigue"><option value="1">1 · Very low</option><option value="2">2 · Low</option><option value="3" selected>3 · Moderate</option><option value="4">4 · High</option><option value="5">5 · Very high</option></select>
+          </label>
+          <label>Sleep quality (1 = poor, 5 = great)
+            <select id="sleep"><option value="1">1 · Poor</option><option value="2">2 · Below average</option><option value="3" selected>3 · Normal</option><option value="4">4 · Good</option><option value="5">5 · Great</option></select>
+          </label>
+          <label>Swim sessions last week
+            <input id="swim-sessions" type="number" min="0" max="21" value="2" required>
+          </label>
+          <label>Bike sessions last week
+            <input id="bike-sessions" type="number" min="0" max="21" value="1" required>
+          </label>
+          <label>Run sessions last week
+            <input id="run-sessions" type="number" min="0" max="21" value="3" required>
+          </label>
+          <label>Strength sessions last week
+            <input id="strength-sessions" type="number" min="0" max="21" value="1" required>
+          </label>
+        </div>
+        <label class="check-row"><input id="pain-flag" type="checkbox"> I have pain or a symptom that needs attention</label>
+        <button type="submit">Generate adaptive guidance</button>
+        <p class="error" id="tri-error" role="alert"></p>
+      </form>
+      <div class="coach-result" id="coach-result" aria-live="polite">
+        <h3 id="coach-title">Your weekly guidance will appear here</h3>
+        <p id="coach-adjustment">Complete the check-in and select Generate adaptive guidance.</p>
+        <strong id="coach-priority"></strong>
+        <ul id="coach-reasons"></ul>
+        <ul id="coach-steps"></ul>
+      </div>
+      <p class="disclaimer">Experimental decision support only. This prototype does not read Garmin data, diagnose injuries, or replace a qualified coach or healthcare professional. All inputs stay in this browser session.</p>
+    </section>
+\n    <footer>SCI · Experimental build · No data is uploaded or stored by this page.</footer>
   </main>
 
   <script>

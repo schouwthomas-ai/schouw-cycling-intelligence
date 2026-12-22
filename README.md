@@ -60,3 +60,8 @@ The weekly check-in can use imported FIT files from the trailing seven days to p
 ## SCI 0.6.0 personal training profile
 
 The dashboard now builds a local training profile from imported FIT activity summaries. It shows swim, bike, and run session counts, recorded duration, and recorded distance for the last 7 days, the previous 7 days, and the last 28 days. It uses only imported summaries stored in the current browser; it does not infer missing metrics, calculate Garmin Training Load, or replace recovery/readiness assessment. The profile updates after each import and remains on the device.
+
+
+## SCI Garmin Personal API backend foundation
+
+A separate Cloudflare Worker foundation is being developed under `worker/` for the single-athlete Garmin Connect Personal API integration. It includes a protected server-side API-key verification route, a D1 readiness check, and an initial schema for normalized activity, wellness, and sync-run records. The Garmin key and admin token are Cloudflare secrets only; they must never be committed or exposed to the browser. The Personal API is read-only and for personal, non-commercial use. Historical sync and scheduled ingestion are not implemented yet. See [the backend setup and security notes](docs/SCI-GARMIN-PERSONAL-API.md).

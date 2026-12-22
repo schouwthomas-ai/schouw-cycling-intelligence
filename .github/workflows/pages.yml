@@ -1,4 +1,5 @@
 name: Deploy SCI dashboard to GitHub Pages
+# Trigger a fresh deployment after Pages settings were enabled.
 
 on:
   push:

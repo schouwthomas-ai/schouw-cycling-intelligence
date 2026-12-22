@@ -240,3 +240,17 @@ test("FIT training profile safely handles missing metrics and validates input", 
   assert.throws(() => summarizeFitTrainingProfile(null), /array/);
   assert.throws(() => summarizeFitTrainingProfile([], NaN), /reference time/);
 });
+
+test("FIT training profile includes 90-day and all-time history even when recent week is empty", () => {
+  const now = Date.parse("2026-12-22T12:00:00Z");
+  const result = summarizeFitTrainingProfile([
+    { sport: "running", startTime: "2026-12-01T08:00:00Z", durationSeconds: 2700, distanceMeters: 5000 },
+    { sport: "cycling", startTime: "2026-10-01T08:00:00Z", durationSeconds: 5400, distanceMeters: 30000 },
+    { sport: "swimming", startTime: "2026-07-01T08:00:00Z", durationSeconds: 1800, distanceMeters: 1000 }
+  ], now);
+  assert.equal(result.windows.recent7.run.sessions, 0);
+  assert.equal(result.windows.recent28.run.sessions, 1);
+  assert.equal(result.windows.recent90.bike.sessions, 1);
+  assert.equal(result.windows.allTime.swim.sessions, 1);
+  assert.equal(result.windows.allTime.run.sessions, 1);
+});

@@ -55,3 +55,49 @@ test("ride analysis combines SCI modules", () => {
   assert.equal(result.effortIndex, 70);
   assert.equal(result.pacing.status, "ON_TARGET");
 });
+
+
+const { assessTrainingWeek } = require("../src/intelligence/adaptive_coach");
+
+test("adaptive coach recommends recovery when readiness is low", () => {
+  const result = assessTrainingWeek({
+    readiness: 2, fatigue: 3, sleep: 3, painFlag: false,
+    lastWeek: { swim: 2, bike: 1, run: 3, strength: 1 }
+  });
+  assert.equal(result.status, "RECOVERY");
+  assert.match(result.title, /Recovery/);
+});
+
+test("adaptive coach prioritizes recovery when pain is reported", () => {
+  const result = assessTrainingWeek({
+    readiness: 5, fatigue: 1, sleep: 5, painFlag: true,
+    lastWeek: { swim: 2, bike: 1, run: 3, strength: 1 }
+  });
+  assert.equal(result.status, "RECOVERY_CHECK");
+  assert.match(result.nextSteps[0], /intensity/);
+});
+
+test("adaptive coach progresses only one discipline when readiness is good", () => {
+  const result = assessTrainingWeek({
+    readiness: 5, fatigue: 1, sleep: 4, painFlag: false,
+    lastWeek: { swim: 2, bike: 0, run: 3, strength: 1 }
+  });
+  assert.equal(result.status, "READY");
+  assert.equal(result.priority, "bike");
+  assert.match(result.adjustment, /one thing only/);
+});
+
+test("adaptive coach holds load when check-in is moderate", () => {
+  const result = assessTrainingWeek({
+    readiness: 3, fatigue: 3, sleep: 3, painFlag: false,
+    lastWeek: { swim: 2, bike: 1, run: 2, strength: 1 }
+  });
+  assert.equal(result.status, "HOLD");
+});
+
+test("adaptive coach rejects invalid check-in values", () => {
+  assert.throws(() => assessTrainingWeek({
+    readiness: 6, fatigue: 3, sleep: 3, painFlag: false,
+    lastWeek: { swim: 2, bike: 1, run: 2, strength: 1 }
+  }), /readiness/);
+});

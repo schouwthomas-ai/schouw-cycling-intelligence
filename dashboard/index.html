@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <title>SCI · Cycling Intelligence</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1118;
+      --panel: #141e29;
+      --panel-2: #1b2937;
+      --line: #2b3b4c;
+      --text: #eef4f8;
+      --muted: #9aabba;
+      --accent: #55d6a5;
+      --blue: #78b9ff;
+      --warn: #ffca72;
+      --bad: #ff8585;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: radial-gradient(circle at 85% 0%, #183044 0, var(--bg) 42%);
+      color: var(--text); font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    main { width: min(920px, 100%); margin: 0 auto; padding: 28px 18px 56px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:24px; }
+    .eyebrow { color:var(--accent); font-size:.75rem; font-weight:800; letter-spacing:.16em; }
+    h1 { margin:2px 0 0; font-size:clamp(2rem, 8vw, 3.2rem); letter-spacing:-.05em; }
+    .version { border:1px solid var(--line); border-radius:999px; padding:7px 11px; color:var(--muted); white-space:nowrap; font-size:.8rem; }
+    .intro { color:var(--muted); margin:0 0 22px; max-width:650px; }
+    .layout { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .panel { background:linear-gradient(160deg, var(--panel-2), var(--panel)); border:1px solid var(--line); border-radius:18px; padding:20px; box-shadow:0 12px 32px #0003; }
+    h2 { margin:0 0 16px; font-size:1.05rem; }
+    .fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    label { display:block; color:var(--muted); font-size:.8rem; }
+    input { width:100%; margin-top:6px; border:1px solid var(--line); border-radius:10px; padding:12px; background:#0b141e; color:var(--text); font:inherit; font-variant-numeric:tabular-nums; }
+    input:focus { outline:2px solid var(--blue); outline-offset:2px; }
+    .wide { grid-column:1/-1; }
+    button { width:100%; margin-top:16px; border:0; border-radius:11px; padding:13px 16px; background:var(--accent); color:#062116; font:700 1rem system-ui; cursor:pointer; }
+    button:focus-visible { outline:3px solid white; outline-offset:3px; }
+    .metrics { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .metric { background:#0b141e99; border:1px solid var(--line); border-radius:13px; padding:14px; min-height:104px; }
+    .metric span { display:block; color:var(--muted); font-size:.72rem; font-weight:700; letter-spacing:.08em; }
+    .metric strong { display:block; margin-top:5px; font-size:2rem; line-height:1.15; font-variant-numeric:tabular-nums; }
+    .metric small { color:var(--muted); }
+    .status { margin-top:14px; border-radius:12px; padding:13px 14px; background:#0b141e; border:1px solid var(--line); }
+    .status strong { display:block; }
+    .status.good { border-color:#287e61; }
+    .status.warn { border-color:#9b7131; }
+    .status.bad { border-color:#9a4c4c; }
+    .note { margin:16px 2px 0; color:var(--muted); font-size:.78rem; }
+    .error { color:var(--bad); min-height:1.3em; margin:10px 0 0; font-size:.85rem; }
+    footer { margin-top:20px; color:var(--muted); font-size:.78rem; text-align:center; }
+    @media (max-width:680px) { .layout { grid-template-columns:1fr; } header { align-items:flex-start; } .version { margin-top:8px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <div class="eyebrow">SCHOUW CYCLING INTELLIGENCE</div>
+        <h1>Ride dashboard</h1>
+      </div>
+      <div class="version">Prototype 0.2</div>
+    </header>
+    <p class="intro">A first interactive view of SCI Core. Enter ride metrics to explore heart-rate intensity, cadence, experimental effort and pacing feedback.</p>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="inputs-title">
+        <h2 id="inputs-title">Ride inputs</h2>
+        <form id="ride-form">
+          <div class="fields">
+            <label>Average heart rate (bpm)
+              <input id="avg-hr" type="number" min="1" max="240" value="140" required>
+            </label>
+            <label>Maximum heart rate (bpm)
+              <input id="max-hr" type="number" min="1" max="240" value="200" required>
+            </label>
+            <label>Ride duration (minutes)
+              <input id="duration" type="number" min="1" max="1440" value="60" required>
+            </label>
+            <label>Average cadence (rpm)
+              <input id="cadence" type="number" min="0" max="250" value="88" required>
+            </label>
+            <label>Target HR minimum
+              <input id="target-min" type="number" min="1" max="240" value="130" required>
+            </label>
+            <label>Target HR maximum
+              <input id="target-max" type="number" min="1" max="240" value="145" required>
+            </label>
+          </div>
+          <button type="submit">Analyze ride</button>
+          <p class="error" id="error" role="alert"></p>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="results-title" aria-live="polite">
+        <h2 id="results-title">SCI analysis</h2>
+        <div class="metrics">
+          <div class="metric"><span>HEART RATE</span><strong id="out-hr">140</strong><small>bpm average</small></div>
+          <div class="metric"><span>INTENSITY</span><strong id="out-intensity">70%</strong><small>of entered max HR</small></div>
+          <div class="metric"><span>CADENCE</span><strong id="out-cadence">88</strong><small>rpm average</small></div>
+          <div class="metric"><span>EFFORT INDEX</span><strong id="out-effort">70</strong><small>experimental / 100</small></div>
+        </div>
+        <div class="status good" id="pacing-status">
+          <strong id="pacing-title">ON TARGET</strong>
+          <span id="pacing-message">Within planned intensity</span>
+        </div>
+        <p class="note">The Effort Index is an experimental SCI metric, not Garmin Training Load, FTP, or a validated physiological measure.</p>
+      </section>
+    </div>
+    <footer>SCI · Experimental build · No data is uploaded or stored by this page.</footer>
+  </main>
+
+  <script>
+    "use strict";
+    const form = document.getElementById("ride-form");
+    const number = id => Number(document.getElementById(id).value);
+
+    function analyze() {
+      const avgHr = number("avg-hr");
+      const maxHr = number("max-hr");
+      const duration = number("duration");
+      const cadence = number("cadence");
+      const targetMin = number("target-min");
+      const targetMax = number("target-max");
+
+      const values = [avgHr, maxHr, duration, cadence, targetMin, targetMax];
+      if (!values.every(Number.isFinite) || avgHr <= 0 || maxHr <= 0 ||
+          avgHr > maxHr || duration <= 0 || cadence < 0 || cadence > 250 ||
+          targetMin <= 0 || targetMax < targetMin || targetMax > maxHr) {
+        throw new Error("Check the values: HR must be within max HR, duration positive, cadence 0–250, and target range valid.");
+      }
+
+      const intensity = Math.round(avgHr / maxHr * 100);
+      const effort = Math.min(100, Math.round(100 * (avgHr / maxHr) * Math.sqrt(duration / 60)));
+
+      let status, message, tone;
+      if (avgHr < targetMin) {
+        status = "BELOW TARGET"; message = "Below the entered heart-rate target."; tone = "warn";
+      } else if (avgHr > targetMax) {
+        status = "ABOVE TARGET"; message = "Above the entered heart-rate target."; tone = "bad";
+      } else {
+        status = "ON TARGET"; message = "Within the entered heart-rate target."; tone = "good";
+      }
+
+      document.getElementById("out-hr").textContent = Math.round(avgHr);
+      document.getElementById("out-intensity").textContent = intensity + "%";
+      document.getElementById("out-cadence").textContent = Math.round(cadence);
+      document.getElementById("out-effort").textContent = effort;
+      document.getElementById("pacing-title").textContent = status;
+      document.getElementById("pacing-message").textContent = message;
+      document.getElementById("pacing-status").className = "status " + tone;
+      document.getElementById("error").textContent = "";
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      try { analyze(); }
+      catch (error) { document.getElementById("error").textContent = error.message; }
+    });
+    analyze();
+  </script>
+</body>
+</html>

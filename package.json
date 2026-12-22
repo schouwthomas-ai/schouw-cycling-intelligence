@@ -1,0 +1,9 @@
+{
+  "name": "schouw-cycling-intelligence",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Personal cycling intelligence for Garmin Edge 1050 and Fenix 8",
+  "scripts": {
+    "test": "node --test"
+  }
+}

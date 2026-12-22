@@ -7,14 +7,15 @@ Personal cycling intelligence for Garmin Edge 1050 and Fenix 8.
 - **SCI Core 0.1.0:** heart-rate analysis, cadence analysis, experimental Effort Index, pacing guard, and ride analysis entry point.
 - **SCI Dashboard 0.3:** cycling analysis plus an adaptive triathlon weekly check-in for readiness, fatigue, sleep, and swim/bike/run/strength session counts.
 - **SCI Adaptive Coach 0.1:** transparent experimental rules engine that recommends recovery, holding load, or cautious progression.
-- **SCI Data Engine 0.4.1:** source-aware status model for Garmin wellness, activities, FIT import, and manual check-ins, including 72-hour freshness diagnostics. The dashboard explicitly reports missing data rather than estimating it.
+- **SCI Data Engine 0.4.1:** source-aware status model for Garmin wellness, activities, FIT import, and manual check-ins, including 72-hour freshness diagnostics.
+- **SCI FIT Import 0.4.2:** local browser import of Garmin FIT activity summaries. The original file and GPS track are not uploaded or stored.
 - **Automated checks:** Node.js test suite and GitHub Actions workflow.
 
 ## App
 
 Open the SCI app at the GitHub Pages site. The dashboard is a Progressive Web App (PWA): on iPhone, open it in Safari, tap Share, then Add to Home Screen. It can cache its app shell for offline opening after the first successful load.
 
-The current version uses manual check-in inputs. The adaptive coach is a transparent experimental rules engine. SCI 0.4.1 adds data-source status diagnostics, but it does not yet connect to Garmin, run a backend sync, or upload FIT files.
+SCI supports manual check-ins and local FIT activity-summary import. FIT parsing runs in the browser; only aggregate summaries are stored in that browser's local storage. SCI does not yet connect to Garmin, run a backend sync, or upload original FIT files.
 
 ## Run the core tests
 
@@ -38,8 +39,12 @@ The SCI Effort Index is an experimental internal score. It is not Garmin Trainin
 
 1. Validate the adaptive coaching rules and user experience.
 2. Add secure Garmin data ingestion after confirming the available Garmin developer/API access and authorization requirements.
-3. Import and analyze Garmin FIT activity data as an initial data path.
+3. Extend FIT parsing and connect imported activity summaries to training analysis.
 4. Evaluate a Connect IQ implementation for Edge 1050.
+
+## SCI 0.4.2 FIT import
+
+Choose a `.FIT` activity file in the dashboard and select **Import activity**. The first implementation reads standard record/session fields such as sport, duration, distance, heart rate, and cadence. It does not import GPS tracks, power analysis, or wellness data. It stores up to 30 aggregate summaries locally in the browser; clearing browser site data removes them. FIT support is experimental and files with unsupported layouts may be rejected.
 
 ## SCI 0.4.1 data status
 

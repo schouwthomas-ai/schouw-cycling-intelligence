@@ -9,9 +9,11 @@ Personal cycling intelligence for Garmin Edge 1050 and Fenix 8.
 - **SCI Adaptive Coach 0.1:** transparent experimental rules engine that recommends recovery, holding load, or cautious progression.
 - **Automated checks:** Node.js test suite and GitHub Actions workflow.
 
-## Dashboard
+## App
 
-Open [dashboard/index.html](dashboard/index.html) in a browser, or use GitHub's file preview to inspect the prototype. The dashboard currently uses illustrative/manual inputs and does not connect to Garmin devices or upload data.
+Open the SCI app at the GitHub Pages site. The dashboard is a Progressive Web App (PWA): on iPhone, open it in Safari, tap Share, then Add to Home Screen. It can cache its app shell for offline opening after the first successful load.
+
+The current version uses manual check-in inputs. The adaptive coach is a transparent experimental rules engine; it does not yet connect to Garmin or upload data.
 
 ## Run the core tests
 
@@ -33,7 +35,7 @@ The SCI Effort Index is an experimental internal score. It is not Garmin Trainin
 
 ## Planned direction
 
-1. Validate core calculations and tests.
-2. Connect dashboard presentation to the shared core modules.
-3. Import and analyze Garmin FIT activity data.
+1. Validate the adaptive coaching rules and user experience.
+2. Add secure Garmin data ingestion after confirming the available Garmin developer/API access and authorization requirements.
+3. Import and analyze Garmin FIT activity data as an initial data path.
 4. Evaluate a Connect IQ implementation for Edge 1050.

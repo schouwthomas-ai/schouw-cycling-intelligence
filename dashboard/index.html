@@ -264,7 +264,9 @@
         for (const [sport, title] of [["swim", "Swim"], ["bike", "Bike"], ["run", "Run"]]) {
           const item = totals[sport];
           const line = document.createElement("p");
-          line.textContent = title + ": " + item.sessions + " sessions · " + item.minutes + " min · " + item.kilometers.toFixed(2) + " km";
+          const durationText = item.durationActivities ? item.minutes + " min" + (item.durationActivities < item.sessions ? " recorded" : "") : "duration n/a";
+          const distanceText = item.distanceActivities ? item.kilometers.toFixed(2) + " km" + (item.distanceActivities < item.sessions ? " recorded" : "") : "distance n/a";
+          line.textContent = title + ": " + item.sessions + " sessions · " + durationText + " · " + distanceText;
           card.appendChild(line);
         }
         root.appendChild(card);

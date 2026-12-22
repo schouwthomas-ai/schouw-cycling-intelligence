@@ -7,7 +7,8 @@ Personal cycling intelligence for Garmin Edge 1050 and Fenix 8.
 - **SCI Core 0.1.0:** heart-rate analysis, cadence analysis, experimental Effort Index, pacing guard, and ride analysis entry point.
 - **SCI Dashboard 0.3:** cycling analysis plus an adaptive triathlon weekly check-in for readiness, fatigue, sleep, and swim/bike/run/strength session counts.
 - **SCI Adaptive Coach 0.1:** transparent experimental rules engine that recommends recovery, holding load, or cautious progression.
-- **SCI Data Engine 0.4.1:** source-aware status model for Garmin wellness, activities, FIT import, and manual check-ins, including 72-hour freshness diagnostics.\n- **SCI FIT Import 0.4.2:** local browser import of Garmin FIT activity summaries. The original file and GPS track are not uploaded or stored.
+- **SCI Data Engine 0.4.1:** source-aware status model for Garmin wellness, activities, FIT import, and manual check-ins, including 72-hour freshness diagnostics.
+- **SCI FIT Import 0.4.2:** local browser import of Garmin FIT activity summaries. The original file and GPS track are not uploaded or stored.
 - **Automated checks:** Node.js test suite and GitHub Actions workflow.
 
 ## App
@@ -41,6 +42,10 @@ The SCI Effort Index is an experimental internal score. It is not Garmin Trainin
 3. Extend FIT parsing and connect imported activity summaries to training analysis.
 4. Evaluate a Connect IQ implementation for Edge 1050.
 
-## SCI 0.4.2 FIT import\n\nChoose a `.FIT` activity file in the dashboard and select **Import activity**. The first implementation reads standard record/session fields such as sport, duration, distance, heart rate, and cadence. It does not import GPS tracks, power analysis, or wellness data. It stores up to 30 aggregate summaries locally in the browser; clearing browser site data removes them. FIT support is experimental and files with unsupported layouts may be rejected.\n\n## SCI 0.4.1 data status
+## SCI 0.4.2 FIT import
+
+Choose a `.FIT` activity file in the dashboard and select **Import activity**. The first implementation reads standard record/session fields such as sport, duration, distance, heart rate, and cadence. It does not import GPS tracks, power analysis, or wellness data. It stores up to 30 aggregate summaries locally in the browser; clearing browser site data removes them. FIT support is experimental and files with unsupported layouts may be rejected.
+
+## SCI 0.4.1 data status
 
 The dashboard distinguishes connected, stale, not-connected, planned, import-only, and manual source states. A source is marked stale after 72 hours. The current app remains in manual prototype mode until a real authorized sync or FIT import is implemented. See [the data status specification](docs/SCI-0.4.1-DATA-STATUS.md).

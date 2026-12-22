@@ -6,7 +6,8 @@ Personal cycling intelligence for Garmin Edge 1050 and Fenix 8.
 
 - **SCI Core 0.1.0:** heart-rate analysis, cadence analysis, experimental Effort Index, pacing guard, and ride analysis entry point.
 - **SCI Dashboard 0.3:** cycling analysis plus an adaptive triathlon weekly check-in for readiness, fatigue, sleep, and swim/bike/run/strength session counts.
-- **SCI Adaptive Coach 0.1:** transparent experimental rules engine that recommends recovery, holding load, or cautious progression.\n- **SCI Data Engine 0.4.1:** source-aware status model for Garmin wellness, activities, FIT import, and manual check-ins, including 72-hour freshness diagnostics. The dashboard explicitly reports missing data rather than estimating it.
+- **SCI Adaptive Coach 0.1:** transparent experimental rules engine that recommends recovery, holding load, or cautious progression.
+- **SCI Data Engine 0.4.1:** source-aware status model for Garmin wellness, activities, FIT import, and manual check-ins, including 72-hour freshness diagnostics. The dashboard explicitly reports missing data rather than estimating it.
 - **Automated checks:** Node.js test suite and GitHub Actions workflow.
 
 ## App
@@ -39,4 +40,7 @@ The SCI Effort Index is an experimental internal score. It is not Garmin Trainin
 2. Add secure Garmin data ingestion after confirming the available Garmin developer/API access and authorization requirements.
 3. Import and analyze Garmin FIT activity data as an initial data path.
 4. Evaluate a Connect IQ implementation for Edge 1050.
-\n## SCI 0.4.1 data status\n\nThe dashboard distinguishes connected, stale, not-connected, planned, import-only, and manual source states. A source is marked stale after 72 hours. The current app remains in manual prototype mode until a real authorized sync or FIT import is implemented. See [the data status specification](docs/SCI-0.4.1-DATA-STATUS.md).\n
+
+## SCI 0.4.1 data status
+
+The dashboard distinguishes connected, stale, not-connected, planned, import-only, and manual source states. A source is marked stale after 72 hours. The current app remains in manual prototype mode until a real authorized sync or FIT import is implemented. See [the data status specification](docs/SCI-0.4.1-DATA-STATUS.md).

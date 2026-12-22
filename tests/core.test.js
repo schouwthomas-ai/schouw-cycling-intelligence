@@ -210,3 +210,33 @@ test("FIT training summary validates its inputs", () => {
   assert.throws(() => summarizeFitTrainingWeek(null), /array/);
   assert.throws(() => summarizeFitTrainingWeek([], Date.now(), 0), /window/);
 });
+
+
+const { summarizeFitTrainingProfile } = require("../src/intelligence/fit_training_profile");
+
+test("FIT training profile summarizes recent, previous and 28-day personal activity", () => {
+  const now = Date.parse("2026-12-22T12:00:00Z");
+  const result = summarizeFitTrainingProfile([
+    { sport: "running", startTime: "2026-12-21T08:00:00Z", durationSeconds: 3600, distanceMeters: 10000 },
+    { sport: "cycling", startTime: "2026-12-18T08:00:00Z", durationSeconds: 5400, distanceMeters: 30000 },
+    { sport: "swimming", startTime: "2026-12-12T08:00:00Z", durationSeconds: 1800, distanceMeters: 1500 },
+    { sport: "running", startTime: "2026-12-01T08:00:00Z", durationSeconds: 2700, distanceMeters: 5000 },
+    { sport: "fitness_equipment", startTime: "2026-12-21T09:00:00Z", durationSeconds: 1800, distanceMeters: null },
+    { sport: "running", startTime: "2026-12-23T08:00:00Z", durationSeconds: 1800, distanceMeters: 5000 }
+  ], now);
+  assert.deepEqual(result.windows.recent7.run, { sessions: 1, minutes: 60, kilometers: 10, durationActivities: 1, distanceActivities: 1 });
+  assert.deepEqual(result.windows.recent7.bike, { sessions: 1, minutes: 90, kilometers: 30, durationActivities: 1, distanceActivities: 1 });
+  assert.deepEqual(result.windows.previous7.swim, { sessions: 1, minutes: 30, kilometers: 1.5, durationActivities: 1, distanceActivities: 1 });
+  assert.deepEqual(result.windows.recent28.run, { sessions: 2, minutes: 105, kilometers: 15, durationActivities: 2, distanceActivities: 2 });
+  assert.equal(result.windows.recent28.unclassified, 1);
+});
+
+test("FIT training profile safely handles missing metrics and validates input", () => {
+  const result = summarizeFitTrainingProfile([
+    { sport: "running", startTime: "2026-12-21T08:00:00Z", durationSeconds: null, distanceMeters: null },
+    { sport: "cycling", startTime: "invalid" }
+  ], Date.parse("2026-12-22T12:00:00Z"));
+  assert.deepEqual(result.windows.recent7.run, { sessions: 1, minutes: 0, kilometers: 0, durationActivities: 0, distanceActivities: 0 });
+  assert.throws(() => summarizeFitTrainingProfile(null), /array/);
+  assert.throws(() => summarizeFitTrainingProfile([], NaN), /reference time/);
+});

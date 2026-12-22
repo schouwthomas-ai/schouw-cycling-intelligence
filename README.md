@@ -55,3 +55,8 @@ The dashboard distinguishes connected, stale, not-connected, planned, import-onl
 ## SCI 0.5.0 FIT coaching inputs
 
 The weekly check-in can use imported FIT files from the trailing seven days to prefill swim, bike, and run session counts. The athlete explicitly applies the counts and can edit them before requesting guidance. Strength sessions remain manual; other sports are not automatically classified. See [the SCI 0.5.0 scope and safeguards](docs/SCI-0.5.0-FIT-COACH.md).
+
+
+## SCI 0.6.0 personal training profile
+
+The dashboard now builds a local training profile from imported FIT activity summaries. It shows swim, bike, and run session counts, recorded duration, and recorded distance for the last 7 days, the previous 7 days, and the last 28 days. It uses only imported summaries stored in the current browser; it does not infer missing metrics, calculate Garmin Training Load, or replace recovery/readiness assessment. The profile updates after each import and remains on the device.

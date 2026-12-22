@@ -17,9 +17,9 @@ function summarizeFitTrainingProfile(history, now = Date.now()) {
     recent28: { from: now - 28 * DAY_MS, to: now }
   };
   const makeTotals = () => ({
-    swim: { sessions: 0, minutes: 0, kilometers: 0 },
-    bike: { sessions: 0, minutes: 0, kilometers: 0 },
-    run: { sessions: 0, minutes: 0, kilometers: 0 },
+    swim: { sessions: 0, minutes: 0, kilometers: 0, durationActivities: 0, distanceActivities: 0 },
+    bike: { sessions: 0, minutes: 0, kilometers: 0, durationActivities: 0, distanceActivities: 0 },
+    run: { sessions: 0, minutes: 0, kilometers: 0, durationActivities: 0, distanceActivities: 0 },
     unclassified: 0
   });
   const totals = {
@@ -45,9 +45,11 @@ function summarizeFitTrainingProfile(history, now = Date.now()) {
       item.sessions += 1;
       if (Number.isFinite(activity.durationSeconds) && activity.durationSeconds >= 0) {
         item.minutes += activity.durationSeconds / 60;
+        item.durationActivities += 1;
       }
       if (Number.isFinite(activity.distanceMeters) && activity.distanceMeters >= 0) {
         item.kilometers += activity.distanceMeters / 1000;
+        item.distanceActivities += 1;
       }
     }
   }

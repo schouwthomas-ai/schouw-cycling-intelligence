@@ -177,3 +177,36 @@ test("FIT parser reads heart rate and cadence record samples", () => {
 test("FIT parser rejects files without a valid FIT header", () => {
   assert.throws(() => parseFit(new Uint8Array(20)), /valid FIT header/);
 });
+
+
+const { summarizeFitTrainingWeek } = require("../src/intelligence/fit_training_data");
+
+test("FIT training summary counts swim, bike and run in the last seven days", () => {
+  const now = Date.parse("2026-12-22T12:00:00Z");
+  const result = summarizeFitTrainingWeek([
+    { sport: "running", startTime: "2026-12-21T08:00:00Z" },
+    { sport: "cycling", startTime: "2026-12-20T08:00:00Z" },
+    { sport: "swimming", startTime: "2026-12-19T08:00:00Z" },
+    { sport: "running", startTime: "2026-12-10T08:00:00Z" },
+    { sport: "fitness_equipment", startTime: "2026-12-21T09:00:00Z" }
+  ], now);
+  assert.deepEqual(result.counts, { swim: 1, bike: 1, run: 1 });
+  assert.equal(result.includedActivities, 3);
+  assert.equal(result.unclassifiedActivities, 1);
+});
+
+test("FIT training summary ignores future, invalid and out-of-window activities", () => {
+  const now = Date.parse("2026-12-22T12:00:00Z");
+  const result = summarizeFitTrainingWeek([
+    { sport: "running", startTime: "2026-12-22T13:00:00Z" },
+    { sport: "cycling", startTime: "not-a-date" },
+    { sport: "swimming", startTime: "2026-12-15T11:59:59Z" }
+  ], now);
+  assert.deepEqual(result.counts, { swim: 0, bike: 0, run: 0 });
+  assert.equal(result.includedActivities, 0);
+});
+
+test("FIT training summary validates its inputs", () => {
+  assert.throws(() => summarizeFitTrainingWeek(null), /array/);
+  assert.throws(() => summarizeFitTrainingWeek([], Date.now(), 0), /window/);
+});

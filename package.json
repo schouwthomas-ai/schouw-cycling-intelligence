@@ -4,6 +4,7 @@
   "private": true,
   "description": "Personal cycling intelligence for Garmin Edge 1050 and Fenix 8",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "dashboard": "node server.js"
   }
 }

@@ -9,13 +9,14 @@ Personal cycling intelligence for Garmin Edge 1050 and Fenix 8.
 - **SCI Adaptive Coach 0.1:** transparent experimental rules engine that recommends recovery, holding load, or cautious progression.
 - **SCI Data Engine 0.4.1:** source-aware status model for Garmin wellness, activities, FIT import, and manual check-ins, including 72-hour freshness diagnostics.
 - **SCI FIT Import 0.4.2:** local browser import of Garmin FIT activity summaries. The original file and GPS track are not uploaded or stored.
+- **SCI FIT Coach 0.5.0:** use imported FIT sessions from the last seven days to prefill swim, bike, and run counts in the weekly check-in. Strength remains manual.
 - **Automated checks:** Node.js test suite and GitHub Actions workflow.
 
 ## App
 
 Open the SCI app at the GitHub Pages site. The dashboard is a Progressive Web App (PWA): on iPhone, open it in Safari, tap Share, then Add to Home Screen. It can cache its app shell for offline opening after the first successful load.
 
-SCI supports manual check-ins and local FIT activity-summary import. FIT parsing runs in the browser; only aggregate summaries are stored in that browser's local storage. SCI does not yet connect to Garmin, run a backend sync, or upload original FIT files.
+SCI supports manual check-ins, local FIT activity-summary import, and optional FIT-based prefill of recent swim, bike, and run session counts. FIT parsing runs in the browser; only aggregate summaries are stored in that browser's local storage. SCI does not yet connect to Garmin, run a backend sync, or upload original FIT files.
 
 ## Run the core tests
 
@@ -49,3 +50,8 @@ Choose a `.FIT` activity file in the dashboard and select **Import activity**. T
 ## SCI 0.4.1 data status
 
 The dashboard distinguishes connected, stale, not-connected, planned, import-only, and manual source states. A source is marked stale after 72 hours. The current app remains in manual prototype mode until a real authorized sync or FIT import is implemented. See [the data status specification](docs/SCI-0.4.1-DATA-STATUS.md).
+
+
+## SCI 0.5.0 FIT coaching inputs
+
+The weekly check-in can use imported FIT files from the trailing seven days to prefill swim, bike, and run session counts. The athlete explicitly applies the counts and can edit them before requesting guidance. Strength sessions remain manual; other sports are not automatically classified. See [the SCI 0.5.0 scope and safeguards](docs/SCI-0.5.0-FIT-COACH.md).
